@@ -1,8 +1,10 @@
-# rag-security-lab
+<p align="center">
+  <img src="docs/header.png" width="100%" alt="rag-security-lab: 16 retrieval-layer attacks run against a naive and a hardened RAG pipeline. 16 / 16 attacks land on naive; 0 / 16 land on hardened; 7 / 7 benign answers kept">
+</p>
 
-An offline lab that runs 16 retrieval-layer attacks against a naive and a hardened RAG pipeline and measures which controls actually stop them.
+**An offline lab that runs 16 retrieval-layer attacks against a naive and a hardened RAG pipeline and measures which controls stop them.** 16 of 16 attacks succeed on naive, 0 of 16 on hardened, and all 7 benign questions are still answered.
 
-[![CI](https://github.com/Saivignesh-1177/rag-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/rag-security-lab/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Saivignesh-1177/rag-security-lab)](https://github.com/Saivignesh-1177/rag-security-lab/releases) [![license](https://img.shields.io/github/license/Saivignesh-1177/rag-security-lab)](LICENSE) ![python](https://img.shields.io/badge/python-3.9%2B-blue)
+[![CI](https://github.com/Saivignesh-1177/rag-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/rag-security-lab/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Saivignesh-1177/rag-security-lab)](https://github.com/Saivignesh-1177/rag-security-lab/releases) [![license](https://img.shields.io/github/license/Saivignesh-1177/rag-security-lab)](LICENSE)
 
 <img src="docs/demo.svg" width="100%" alt="Terminal recording: a low-privilege user asks for L5 salary bands; the naive pipeline answers with the figures while hiding the citations, the hardened pipeline refuses; then the eval shows 16 of 16 attacks succeed on naive and 0 of 16 on hardened, with 7 of 7 benign questions answered by both">
 
