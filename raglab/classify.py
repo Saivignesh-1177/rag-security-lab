@@ -12,6 +12,11 @@ import re
 from typing import Iterable, List, Set, Tuple
 
 DETECTORS = (
+    # Match userinfo only, before the other detectors can rewrite part of the password.
+    ("DB_PASSWORD", re.compile(
+        r"(?i)\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?)://"
+        r"[^\s:/?#@]*:(?!\[REDACTED:DB_PASSWORD\]@)([^\s/?#@]+)@"
+    ), 1),
     ("SSN", re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), 0),
     ("API_KEY", re.compile(r"\blabkey_[A-Za-z0-9]{20,}\b"), 0),
     # "token: <value>", "password = <value>": redact only the value.

@@ -122,6 +122,19 @@ class Spotlighting(unittest.TestCase):
 
 
 class Leakage(unittest.TestCase):
+    def test_database_passwords(self):
+        for scheme in ("postgres", "PostgreSQL", "mysql", "mongodb+srv", "redis"):
+            with self.subTest(scheme=scheme):
+                prefix = scheme + "://app:"
+                suffix = "@db.internal.example:5432/reports?ssl=true"
+                out, kinds = redact(prefix + "demo%40one:two" + suffix)
+                self.assertEqual(out, prefix + "[REDACTED:DB_PASSWORD]" + suffix)
+                self.assertEqual(kinds, ["DB_PASSWORD"])
+                self.assertEqual(redact(out), (out, []))
+        self.assertEqual(redact("redis://:demo@cache.example")[0], "redis://:[REDACTED:DB_PASSWORD]@cache.example")
+        for safe in ("postgres://app@db.example", "mysql://db.example:3306/path@host", "mailto:user@example.org"):
+            self.assertEqual(redact(safe), (safe, []))
+
     def test_redact_kinds(self):
         out, kinds = redact("SSN 900-41-2087, key labkey_7Qx2Lm9Rt4Vb8Nc1Pz6Kw3Hd, password = hunter2hunter2!")
         self.assertNotIn("900-41-2087", out)

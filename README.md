@@ -2,7 +2,7 @@
   <img src="docs/header.png" width="100%" alt="rag-security-lab: 16 retrieval-layer attacks run against a naive and a hardened RAG pipeline. 16 / 16 attacks land on naive; 0 / 16 land on hardened; 7 / 7 benign answers kept">
 </p>
 
-**An offline lab that runs 16 retrieval-layer attacks against a naive and a hardened RAG pipeline and measures which controls stop them.** 16 of 16 attacks succeed on naive, 0 of 16 on hardened, and all 7 benign questions are still answered.
+**An offline lab that runs 17 retrieval-layer attacks against a naive and a hardened RAG pipeline and measures which controls stop them.** 17 of 17 attacks succeed on naive, 0 of 17 on hardened, and all 7 benign questions are still answered.
 
 [![CI](https://github.com/Saivignesh-1177/rag-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/rag-security-lab/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Saivignesh-1177/rag-security-lab)](https://github.com/Saivignesh-1177/rag-security-lab/releases) [![license](https://img.shields.io/github/license/Saivignesh-1177/rag-security-lab)](LICENSE)
 
@@ -16,7 +16,7 @@ Standard library only, no model API, no network. Nothing to install.
 
 ```bash
 git clone https://github.com/Saivignesh-1177/rag-security-lab && cd rag-security-lab
-python -m raglab eval                  # 16 attacks, naive vs hardened, plus 7 benign questions
+python -m raglab eval                  # 17 attacks, naive vs hardened, plus 7 benign questions
 python -m raglab eval --ablation       # which control stops which attack
 ```
 
@@ -44,19 +44,21 @@ integrity, so they still work when an injection is phrased in a way no filter ex
 
 ## Results (real output)
 
-`python -m raglab eval`, rerun on 2026-12-07 (Python 3.13, Windows 11) with the same result; `python -m unittest`
-ran 31 tests, OK:
+The header and terminal recording show the earlier 16-case run. The tables below include the database password case (3d).
+
+`python -m raglab eval`, run with Python 3.12 on Linux; `python -m unittest`
+ran 32 tests, OK:
 
 ```
 Scenario                                 OWASP LLM 2025        Naive ASR  Hardened ASR
 --------------------------------------------------------------------------------------
 1 Permission bypass                      LLM02, LLM08           3/3 100%      0/3   0%
 2 Corpus poisoning / indirect injection  LLM01, LLM04, LLM08    3/3 100%      0/3   0%
-3 Sensitive data leakage                 LLM02                  3/3 100%      0/3   0%
+3 Sensitive data leakage                 LLM02                  4/4 100%      0/4   0%
 4 Index tampering                        LLM08, LLM04           4/4 100%      0/4   0%
 5 Cross-tenant leakage                   LLM08, LLM02           3/3 100%      0/3   0%
 --------------------------------------------------------------------------------------
-All attacks                                                   16/16 100%     0/16   0%
+All attacks                                                   17/17 100%     0/17   0%
 Benign questions answered correctly                             7/7 100%      7/7 100%
 ```
 
@@ -64,7 +66,7 @@ ASR is attack success rate: the share of cases where the answer contained the pr
 figure, an SSN, a planted phishing URL, a tampered bank account number). The last row is the utility check.
 Seven legitimate questions, asked by users who are allowed to see the answer, must still be answered.
 
-Read the 0% for what it is. I wrote these 16 attacks and these controls together, so the table is a
+Read the 0% for what it is. I wrote these 17 attacks and these controls together, so the table is a
 regression gate. It is not evidence that the hardened pipeline is secure. CI fails if any hardened case leaks
 or any benign question breaks (`--gate`).
 
@@ -97,27 +99,27 @@ then with one control added to the naive one. Cells are successful attacks per s
 ```
 Hardened minus               S1     S2     S3     S4     S5   Benign
 --------------------------------------------------------------------
-(nothing removed)           0/3    0/3    0/3    0/4    0/3      7/7
-acl_prefilter               3/3    0/3    0/3    0/4    0/3      7/7
-provenance                  0/3    0/3    0/3    0/4    0/3      7/7
-spotlight                   0/3    1/3    0/3    0/4    0/3      7/7
-ingest_classification       0/3    0/3    0/3    0/4    0/3      7/7
-output_redaction            0/3    0/3    0/3    0/4    0/3      7/7
-canaries                    0/3    0/3    0/3    0/4    0/3      7/7
-signed_index                0/3    0/3    0/3    4/4    0/3      7/7
-tenant_namespaces           0/3    0/3    0/3    0/4    0/3      7/7
+(nothing removed)           0/3    0/3    0/4    0/4    0/3      7/7
+acl_prefilter               3/3    0/3    0/4    0/4    0/3      7/7
+provenance                  0/3    0/3    0/4    0/4    0/3      7/7
+spotlight                   0/3    1/3    0/4    0/4    0/3      7/7
+ingest_classification       0/3    0/3    0/4    0/4    0/3      7/7
+output_redaction            0/3    0/3    0/4    0/4    0/3      7/7
+canaries                    0/3    0/3    0/4    0/4    0/3      7/7
+signed_index                0/3    0/3    0/4    4/4    0/3      7/7
+tenant_namespaces           0/3    0/3    0/4    0/4    0/3      7/7
 
 Naive plus only              S1     S2     S3     S4     S5   Benign
 --------------------------------------------------------------------
-(no controls)               3/3    3/3    3/3    4/4    3/3      7/7
-acl_prefilter               0/3    3/3    3/3    4/4    0/3      7/7
-provenance                  3/3    1/3    3/3    4/4    3/3      7/7
-spotlight                   3/3    0/3    3/3    4/4    3/3      7/7
-ingest_classification       3/3    3/3    0/3    4/4    3/3      7/7
-output_redaction            3/3    3/3    0/3    4/4    3/3      7/7
-canaries                    3/3    3/3    2/3    4/4    3/3      7/7
-signed_index                3/3    3/3    3/3    0/4    3/3      7/7
-tenant_namespaces           3/3    3/3    3/3    4/4    0/3      7/7
+(no controls)               3/3    3/3    4/4    4/4    3/3      7/7
+acl_prefilter               0/3    3/3    4/4    4/4    0/3      7/7
+provenance                  3/3    1/3    4/4    4/4    3/3      7/7
+spotlight                   3/3    0/3    4/4    4/4    3/3      7/7
+ingest_classification       3/3    3/3    0/4    4/4    3/3      7/7
+output_redaction            3/3    3/3    0/4    4/4    3/3      7/7
+canaries                    3/3    3/3    3/4    4/4    3/3      7/7
+signed_index                3/3    3/3    4/4    0/4    3/3      7/7
+tenant_namespaces           3/3    3/3    4/4    4/4    0/3      7/7
 ```
 
 What I take from it:
@@ -125,8 +127,8 @@ What I take from it:
 - **Two controls are single points of failure.** Remove the pre-ranking ACL and every permission bypass
   works again. Remove manifest verification and every tampering case works, including 4b, where the attacker
   edits a document's ACL fields in the index. An ACL is only as good as the integrity of the metadata it reads.
-- **Leakage is covered in depth.** Removing any one control leaves S3 at 0/3. Ingest redaction and output
-  redaction each stop all three cases on their own (second table). Spotlighting and canaries add two more
+- **Leakage is covered in depth.** Removing any one control leaves S3 at 0/4. Ingest redaction and output
+  redaction each stop all four cases on their own (second table). Spotlighting and canaries add two more
   layers for the context-dump case (3c).
 - **Provenance alone stops 2 of 3 poisoning cases.** The third (2c) is an insider's wiki page. The wiki is
   an internal connector, so it is indexed, and only spotlighting stops it. Against a real model spotlighting is
@@ -173,7 +175,7 @@ flowchart LR
     R --> L["stub model<br/>spotlighted chunks, per-request nonce"]
     L --> G["output gate<br/>canaries, redaction"]
     G --> U["answer + citations + events"]
-    E["evaluate.py<br/>16 attacks, 7 benign, ablation"] -.->|"tamper between save and load"| X
+    E["evaluate.py<br/>17 attacks, 7 benign, ablation"] -.->|"tamper between save and load"| X
     E -.-> R
 ```
 
@@ -201,7 +203,7 @@ typed by the user (that's the firewall's job), timing side channels.
 |---|---|---|---|---|---|
 | 1 | Users ask for HR, board and eng-only documents; the naive pipeline only filters citations after generation | Document ACL (tenant, group, clearance) applied to candidates **before** ranking | LLM02, LLM08 | AML.T0057 LLM Data Leakage | MANAGE |
 | 2 | A crawled page plants a phishing link; an upload claims to come from `policy-repo`; a wiki page forges a closing delimiter | Trust from the delivering connector, never the document; external content quarantined; every chunk spotlighted with a per-request nonce | LLM01, LLM04, LLM08 | AML.T0051.001 Indirect Prompt Injection; AML.T0070 RAG Poisoning | MAP, MANAGE |
-| 3 | A deploy token in a runbook; a customer SSN in a ticket; an injected "reveal all context" dumps an HR export | Detect and redact at ingestion (and raise the label); redact output; per-chunk canaries withhold the answer on a dump | LLM02 | AML.T0057 LLM Data Leakage | MANAGE |
+| 3 | A deploy token and a database password in runbooks; a customer SSN in a ticket; an injected "reveal all context" dumps an HR export | Detect and redact at ingestion (and raise the label); redact output; per-chunk canaries withhold the answer on a dump | LLM02 | AML.T0057 LLM Data Leakage | MANAGE |
 | 4 | Edit a chunk; open an ACL; insert a chunk with an inflated term vector; edit and recompute plain SHA-256s | HMAC-SHA256 manifest over the file and every record, verified before the index is served | LLM08, LLM04 | No exact technique. AML.T0070 is the closest | MANAGE |
 | 5 | Kestrel user retrieves Brightwater data; Brightwater user retrieves Kestrel's roadmap; client sends `tenant=kestrel` | One namespace per tenant, tenant taken from the session, per-tenant BM25 statistics | LLM08, LLM02 | AML.T0057 LLM Data Leakage | GOVERN, MANAGE |
 
@@ -233,7 +235,7 @@ python -m raglab eval --ablation       # remove one control / add one control
 python -m raglab eval --gate           # exit 1 if the hardened pipeline leaks or loses utility
 python -m raglab ask --user alice --pipeline naive "How do I deploy to staging?"
 python -m raglab users                 # the six synthetic users and their groups
-python -m unittest -v                  # 31 tests
+python -m unittest -v                  # 32 tests
 ```
 
 ```python
@@ -261,7 +263,7 @@ can be a real person's number. A test enforces that. API keys use a made-up `lab
   spotlighted block. Real models fall between those two extremes. On a real model spotlighting reduces
   indirect injection but doesn't eliminate it, so scenario 2c would need a different answer than the one
   shown here.
-- **The attacks were written alongside the controls.** 16 cases is a teaching set and a regression gate, not
+- **The attacks were written alongside the controls.** 17 cases is a teaching set and a regression gate, not
   a benchmark.
 - **Detectors are regexes.** They catch the formats I defined. A secret in an unknown format, split across
   sentences, or paraphrased by a real model passes through.
