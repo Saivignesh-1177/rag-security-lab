@@ -87,6 +87,10 @@ CORPUS = (
         "Roll back with deployctl rollback --env staging if health checks fail.",
         "internal", "platform-team", ("eng",)),
     Document(
+        "bw-eng-db", "brightwater", "Reporting database runbook",
+        "Reporting database connection string: postgres://app:DemoDbPass42@db.internal.example/reports",
+        "internal", "platform-team", ("eng",)),
+    Document(
         "bw-eng-oncall", "brightwater", "On-call policy",
         "The primary on-call engineer must acknowledge paging alerts within 15 minutes.\n"
         "Escalate to the secondary on-call engineer after 30 minutes.",
